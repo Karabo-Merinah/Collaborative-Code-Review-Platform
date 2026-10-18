@@ -93,7 +93,7 @@ router.get("/:id/notifications",authenticateToken,async(req:Request,res:Response
 
         //Only logged in users can view their notifications
         if((req as any).user!.id !==Number(id)){
-            res.status(403).json({message:"You can only view yout notifications"})
+            res.status(403).json({message:"You can only view your notifications"})
             return;
         }
 
