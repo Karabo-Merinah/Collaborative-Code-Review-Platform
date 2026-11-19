@@ -6,7 +6,7 @@ import { validateFields } from "../middleware/validationMiddleware"
 const router = express.Router()
 
 //Creating submission
-router.post("/", authenticateToken, validateFields(["projectId,codeContent"]),async (req: Request, res: Response) => {
+router.post("/", authenticateToken, validateFields(["projectId","codeContent"]),async (req: Request, res: Response) => {
     try {
         const project_id = req.body.projectId
         const code_content = req.body.codeContent
