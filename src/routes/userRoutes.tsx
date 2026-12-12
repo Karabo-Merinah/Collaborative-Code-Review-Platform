@@ -28,7 +28,7 @@ router.get("/:id", authenticateToken, async (req: Request, res: Response) => {
 
 // updating user profile
 
-router.put("/:id", authenticateToken,validateFields(["name","email"]), async (req: Request, res: Response) => {
+router.put("/:id", authenticateToken, validateFields(["name", "email"]), async (req: Request, res: Response) => {
     try {
         const userid = req.params.id
 
@@ -77,7 +77,7 @@ router.delete("/:id", authenticateToken, async (req: Request, res: Response) => 
             res.status(404).json({ message: "User not found" })
             return;
         }
-        res.status(204).send()
+        res.status(200).json({ message: "Profile deleted successfully" })
         return;
     }
     catch (error) {
@@ -87,24 +87,24 @@ router.delete("/:id", authenticateToken, async (req: Request, res: Response) => 
 
 //view user activity feed 
 
-router.get("/:id/notifications",authenticateToken,async(req:Request,res:Response)=>{
-    try{
-        const id=req.params.id 
+router.get("/:id/notifications", authenticateToken, async (req: Request, res: Response) => {
+    try {
+        const id = req.params.id
 
         //Only logged in users can view their notifications
-        if((req as any).user!.id !==Number(id)){
-            res.status(403).json({message:"You can only view your notifications"})
+        if ((req as any).user!.id !== Number(id)) {
+            res.status(403).json({ message: "You can only view your notifications" })
             return;
         }
 
-        const notifications=await connectionPool.query(
-            "SELECT id,message,created_at FROM notifications WHERE user_id=$1",[id]
+        const notifications = await connectionPool.query(
+            "SELECT id,message,created_at FROM notifications WHERE user_id=$1", [id]
         )
         res.status(200).json(notifications.rows)
     }
-    catch(error){
+    catch (error) {
         console.log(error)
-        res.status(500).json({message:"Something went wrong."})
+        res.status(500).json({ message: "Something went wrong." })
     }
 })
 export default router

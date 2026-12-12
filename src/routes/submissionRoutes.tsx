@@ -6,7 +6,7 @@ import { validateFields } from "../middleware/validationMiddleware"
 const router = express.Router()
 
 //Creating submission
-router.post("/", authenticateToken, validateFields(["projectId","codeContent"]),async (req: Request, res: Response) => {
+router.post("/", authenticateToken, validateFields(["projectId", "codeContent"]), async (req: Request, res: Response) => {
     try {
         const project_id = req.body.projectId
         const code_content = req.body.codeContent
@@ -28,8 +28,7 @@ router.post("/", authenticateToken, validateFields(["projectId","codeContent"]),
             "INSERT INTO submissions (project_id,submitted_by,code_content) VALUES($1,$2,$3) RETURNING id,project_id,submitted_by,code_content,status,created_at",
             [project_id, submitter, code_content]
         )
-        res.status(201).json(createSubmission.rows[0])
-
+        res.status(201).json({ message: "Submission created successfully", submission: createSubmission.rows[0] })
     }
     catch (error) {
         console.log(error)
@@ -99,7 +98,7 @@ router.patch("/:id/status", authenticateToken, async (req: Request, res: Respons
             return;
         }
 
-        res.status(200).json(updatedStatus.rows[0])
+        res.status(200).json({ message: "Submission status updated successfully", submission: updatedStatus.rows[0] })
 
     }
     catch (error) {
@@ -130,7 +129,7 @@ router.delete("/:id", authenticateToken, async (req: Request, res: Response) => 
             res.status(404).json({ message: "Submission id is not found" })
             return;
         }
-        res.status(204).send()
+        res.status(200).json({ message: "Submission deleted successfully" })
     }
     catch (error) {
         console.log(error)
@@ -139,7 +138,7 @@ router.delete("/:id", authenticateToken, async (req: Request, res: Response) => 
 })
 
 //Adding comments 
-router.post("/:id/comments", authenticateToken,validateFields(["content"]), async (req: Request, res: Response) => {
+router.post("/:id/comments", authenticateToken, validateFields(["content"]), async (req: Request, res: Response) => {
     try {
         const submission_id = req.params.id
         const comment = req.body.content
@@ -149,7 +148,7 @@ router.post("/:id/comments", authenticateToken,validateFields(["content"]), asyn
             res.status(403).json({ message: "Only reviewers are allowed to comment" })
             return;
         }
-        
+
         //Check if submission with the id exists 
         const submission_res = await connectionPool.query(
             "SELECT id FROM submissions WHERE id=$1", [submission_id]
@@ -175,7 +174,7 @@ router.post("/:id/comments", authenticateToken,validateFields(["content"]), asyn
             "INSERT INTO notifications(user_id,message) VALUES($1,$2)",
             [submission_owner.rows[0].submitted_by, "A comment has been added to your submission"]
         )
-        res.status(201).json(writeComment.rows[0])
+        res.status(201).json({ message: "Comment added successfully", comment: writeComment.rows[0] })
     }
     catch (error) {
         console.log(error)
@@ -245,12 +244,12 @@ router.post("/:id/approve", authenticateToken, async (req: Request, res: Respons
         const submission_owner = await connectionPool.query(
             "SELECT submitted_by FROM submissions WHERE id=$1", [id]
         )
-         sendMessage(`Submission is approved `)
+        sendMessage(`Submission is approved `)
         await connectionPool.query(
             "INSERT INTO notifications(user_id,message) VALUES($1,$2)",
             [submission_owner.rows[0].submitted_by, "Your submission was approved."]
         )
-        res.status(200).json(updated_status.rows[0])
+        res.status(200).json({ message: "Submission approved successfully", submission: updated_status.rows[0] })
     }
     catch (error) {
         console.log(error)
@@ -291,8 +290,8 @@ router.post("/:id/request-changes", authenticateToken, async (req: Request, res:
         await connectionPool.query(
             "INSERT INTO notifications (user_id,message) VALUES($1,$2)", [submission_owner.rows[0].submitted_by, "Changes were requested on your submission."]
         )
-         sendMessage(`Changes are requested on your submission `)
-        res.status(200).json(updated_status.rows[0])
+        sendMessage(`Changes are requested on your submission `)
+        res.status(200).json({ message: "Changes requested successfully", submission: updated_status.rows[0] })
     }
     catch (error) {
         console.log(error)

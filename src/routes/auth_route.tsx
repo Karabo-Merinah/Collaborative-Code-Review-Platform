@@ -8,13 +8,13 @@ import { validateFields } from "../middleware/validationMiddleware";
 
 const router = express.Router()
 
-router.post("/register",validateFields(["name","email","password","role"]), async (req: Request, res: Response) => {
+router.post("/register", validateFields(["name", "email", "password", "role"]), async (req: Request, res: Response) => {
     try {
         const name = req.body.name
         const email = req.body.email
         const password = req.body.password
         const role = req.body.role
-      
+
         //Limits the role to 2 values and throw error if the values are not met .
         if (role !== "reviewer" && role !== "submitter") {
             res.status(400).json({ message: "Role can be either reviewer or submitter." })
@@ -36,7 +36,7 @@ router.post("/register",validateFields(["name","email","password","role"]), asyn
             "INSERT INTO users (name,email,password_hash,role) VALUES($1,$2,$3,$4)  RETURNING id,name,email,role,created_at",
             [name, email, hashPassword, role]
         )
-        res.status(201).json(newUser.rows[0])
+        res.status(201).json({ message: "User registered successfully", user: newUser.rows[0] })
         return;
     }
     catch (error) {
@@ -45,7 +45,7 @@ router.post("/register",validateFields(["name","email","password","role"]), asyn
     }
 })
 
-router.post("/login",validateFields(["email","password"]), async (req: Request, res: Response) => {
+router.post("/login", validateFields(["email", "password"]), async (req: Request, res: Response) => {
     try {
         const email = req.body.email
         const password = req.body.password
@@ -84,7 +84,8 @@ router.post("/login",validateFields(["email","password"]), async (req: Request, 
         const token = jwt.sign({ id: user.id, role: user.role }, secret_code, { expiresIn: "1h" })
 
         res.status(200).json({
-            user: { id: user.id, name: user.name, email: user.email, role: user.role }, token
+            message: "Login successful", user: { id: user.id, name: user.name, email: user.email, role: user.role },
+            token: token
         })
     }
     catch (error) {

@@ -5,7 +5,7 @@ import { validateFields } from "../middleware/validationMiddleware"
 const router = express.Router()
 
 //Create project using post method
-router.post("/", authenticateToken,validateFields(["name"]), async (req: Request, res: Response) => {
+router.post("/", authenticateToken, validateFields(["name"]), async (req: Request, res: Response) => {
     try {
         const name = req.body.name
         const description = req.body.description
@@ -17,7 +17,7 @@ router.post("/", authenticateToken,validateFields(["name"]), async (req: Request
             "INSERT INTO projects(name,description,owner_id) VALUES($1,$2,$3) RETURNING id,name,description,owner_id,created_at",
             [name, description, ownerId]
         )
-        res.status(201).json(newProject.rows[0])
+        res.status(201).json({ message: "Project created successfully", project: newProject.rows[0] })
     }
     catch (error) {
         console.log(error)
@@ -42,11 +42,11 @@ router.get("/", authenticateToken, async (req: Request, res: Response) => {
 
 // assign members to the projects 
 
-router.post("/:id/members",validateFields(["userId"]),authenticateToken, async (req: Request, res: Response) => {
+router.post("/:id/members", validateFields(["userId"]), authenticateToken, async (req: Request, res: Response) => {
     try {
         const projectid = req.params.id
         const user_to_add = req.body.userId
-        
+
         //check if project exists ,if so get its owner
         const projectresult = await connectionPool.query(
             "SELECT owner_id FROM projects WHERE id=$1", [projectid]
@@ -84,7 +84,7 @@ router.post("/:id/members",validateFields(["userId"]),authenticateToken, async (
         const addMember = await connectionPool.query(
             "INSERT INTO project_members(project_id,user_id) VALUES($1,$2) RETURNING id,project_id,user_id", [projectid, user_to_add]
         )
-        res.status(201).json(addMember.rows[0])
+        res.status(201).json({ message: "Member added to project successfully", member: addMember.rows[0] })
     }
     catch (error) {
         console.log(error)
@@ -124,7 +124,7 @@ router.delete("/:id/members/:userId", authenticateToken, async (req: Request, re
         }
         //Remove  member
         await connectionPool.query("DELETE FROM project_members WHERE project_id=$1 AND user_id=$2", [projectId, user_id_to_remove])
-        res.status(204).send()
+        res.status(200).json({ message: "Member removed from project successfully" })
     }
     catch (error) {
         console.log(error)
